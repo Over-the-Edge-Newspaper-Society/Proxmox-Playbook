@@ -105,7 +105,7 @@ if [[ -n "${ZOER_BROWSER_RUNTIME_REUSE_IMAGE:-}" ]]; then
   [[ "$runtime_image" =~ ^docker.io/zoer-local/browser-runtime:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]] || { echo "Runtime reuse requires an exact local browser-runtime tag." >&2; exit 1; }
   in_containerd "$runtime_image" || in_docker "$runtime_image" || { echo "The selected browser runtime is not present on the build node." >&2; exit 1; }
 else
-  runtime_hash="$(remote "cd '$server_root/source' && cat browser-runtime/Dockerfile browser-runtime/requirements.txt browser-runtime/runtime.py browser-runtime/pool.py browser-runtime/observation.py browser-runtime/automation.py browser-runtime/document_download.py browser-runtime/download_diagnostics.py browser-runtime/migrate_profile.py browser-runtime/opportunity_download.py browser-runtime/input-check.html browser-runtime/install_clearcote.py browser-runtime/clearcote-pin.json browser-runtime/install_update.py | sha256sum | cut -c1-16")"
+  runtime_hash="$(remote "cd '$server_root/source' && cat browser-runtime/Dockerfile browser-runtime/requirements.txt browser-runtime/runtime.py browser-runtime/pool.py browser-runtime/observation.py browser-runtime/recording.py browser-runtime/credential_automation.py browser-runtime/playwright_engines.py browser-runtime/automation.py browser-runtime/document_download.py browser-runtime/download_diagnostics.py browser-runtime/migrate_profile.py browser-runtime/opportunity_download.py browser-runtime/input-check.html browser-runtime/install_clearcote.py browser-runtime/clearcote-pin.json browser-runtime/install_update.py | sha256sum | cut -c1-16")"
   runtime_image="docker.io/zoer-local/browser-runtime:$runtime_hash"
 fi
 # Runtime tags identify the complete reviewed source set. Preserve an existing
