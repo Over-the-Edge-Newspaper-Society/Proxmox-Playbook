@@ -16,6 +16,7 @@ resources:
   - gateway.yaml
   - wordpress-domains.yaml
   - t3code-hosts.yaml
+  - sites-domains.yaml
 
 # Managed WordPress uses the installed cert-manager DNS-01 issuer. Generic
 # Sites domains remain separate from this WordPress runtime setup.

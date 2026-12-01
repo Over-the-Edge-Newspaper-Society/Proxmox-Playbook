@@ -1,0 +1,42 @@
+# Zoer Sites: <name>.sites.k8s.overtheedgepaper.ca reaches published Sites and
+# the isolated zoer-preview-<id> hosts the chat preview panel uses (project dev
+# servers and local WordPress sites with the annotation bridge). The backend
+# routes these hosts itself (SITES_MANAGER_DOMAIN). Private Traefik address
+# only. Like *.wp and *.t3, a second-level wildcard needs its own certificate
+# (the *.k8s one cannot cover it).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: zoer-sites-domains
+spec:
+  secretName: zoer-sites-domains-tls
+  issuerRef:
+    name: letsencrypt-cloudflare
+    kind: ClusterIssuer
+  dnsNames:
+    - "*.sites.k8s.overtheedgepaper.ca"
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: zoer-sites-domains
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - secretName: zoer-sites-domains-tls
+      hosts:
+        - "*.sites.k8s.overtheedgepaper.ca"
+  rules:
+    - host: "*.sites.k8s.overtheedgepaper.ca"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: zoer-backend
+                port:
+                  number: 4000
