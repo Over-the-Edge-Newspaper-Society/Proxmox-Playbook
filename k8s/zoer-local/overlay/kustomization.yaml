@@ -24,7 +24,31 @@ resources:
 images:
   - name: ghcr.io/ahzs645/zoer/backend
     newName: docker.io/zoer-local/backend
-    newTag: dev-1795045323-a7b31e7-dirty
+    newTag: dev-1796404240-f68efa5-dirty
   - name: ghcr.io/ahzs645/zoer/frontend
     newName: docker.io/zoer-local/frontend
-    newTag: dev-1795045323-a7b31e7-dirty
+    newTag: dev-1796404240-f68efa5-dirty
+
+# Protected browser images qualified with this release.
+patches:
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: zoer-backend
+      spec:
+        template:
+          spec:
+            containers:
+              - name: backend
+                env:
+                  - name: ZOER_PROCUREMENT_FIRECRAWL_SOURCES
+                    value: https://invermere.net/procurement-opportunities/,https://www.fortstjames.ca/community/work/bidding-opportunities,https://www.comox.ca/government-bylaws/bid-opportunities/building-automation-software-comox-community-centre,https://www.rdck.ca/corporate/bids-tenders/,https://www.penticton.ca/business-building/bid-opportunities/open-bid-opportunities/cipp-lining-sanitary-sewer,https://www.penticton.ca/business-building/bid-opportunities/open-bid-opportunities/engineering-design-soec-lift-station,https://www.rdn.ca/government/current-bid-opportunities/26-042-hallberg-community-park-landscaping
+                  - name: PASSWORDS_STEEL_RUNTIME_IMAGE
+                    value: docker.io/zoer-local/account-browser-steel:supplier-9f55b7ff06f6b546
+                  - name: PASSWORDS_CLOAK_RUNTIME_IMAGE
+                    value: docker.io/zoer-local/account-browser-cloak:supplier-8de6e80bedcb0f75
+                  - name: BROWSER_RUNTIME_IMAGE
+                    value: docker.io/zoer-local/browser-runtime:supplier-0048bd85736e804e
+                  - name: ZOER_DEV_BROWSER_RUNTIME_IMAGE
+                    value: docker.io/zoer-local/browser-runtime:supplier-0048bd85736e804e
