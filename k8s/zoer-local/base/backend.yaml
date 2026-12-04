@@ -97,6 +97,11 @@ spec:
             # website accounts (see zoer docs/password-banks.md).
             - name: DEV_ALLOW_PASSWORDLESS_PASSWORD_BANKS
               value: "1"
+            # Brand packs offered by the Brandkits workspace. Zoer ships none; this
+            # directory on the data volume holds a copy of the private
+            # ahzs645/zoer-brand-packs repository (catalog.json + packs/).
+            - name: BRANDKIT_CATALOG_DIR
+              value: /data/brandkit-catalog
             # --- CloakBrowser Manager (default external backend when configured) ---
             - name: CLOAK_BROWSER_MANAGER_URL
               value: http://zoer-cloakbrowser:8080
