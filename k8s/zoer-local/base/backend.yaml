@@ -91,6 +91,12 @@ spec:
             # mode unless this is exactly "1" (see backend/src/repo-providers.ts).
             - name: DEV_ALLOW_PASSWORDLESS_GITHUB
               value: "1"
+            # Password banks are refused in passwordless mode unless this is
+            # exactly "1". The open-access picker identity then stands in for a
+            # sign-in, so anyone who can reach this instance can use saved
+            # website accounts (see zoer docs/password-banks.md).
+            - name: DEV_ALLOW_PASSWORDLESS_PASSWORD_BANKS
+              value: "1"
             # --- CloakBrowser Manager (default external backend when configured) ---
             - name: CLOAK_BROWSER_MANAGER_URL
               value: http://zoer-cloakbrowser:8080
