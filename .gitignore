@@ -12,3 +12,6 @@ __pycache__/
 
 # Operator audit output (see docs/ZOER-LOCAL.md: do not commit)
 output/
+
+# Local deploy logs
+.deploy-*.log

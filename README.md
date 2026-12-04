@@ -20,6 +20,8 @@ Automated deployment on Proxmox VE using Ansible, in two stacks:
 - [docs/INGRESS.md](docs/INGRESS.md) — the single naming scheme, UniFi wildcards,
   DNS-01 certificates, fronting off-cluster hosts, and the retirement of Nginx
   Proxy Manager.
+- [Vancouver WireGuard relay](docs/WIREGUARD-RELAY.md) — how remote clients reach
+  UniFi through the VPS and how to restore the tunnel after WAN1 changes address.
 - [docs/IMMICH.md](docs/IMMICH.md) — Immich v3 on K3s, the NAS-mounted library,
   the read-only and empty-database traps, and the Postgres backup CronJob.
 - [docs/PAPERLESS.md](docs/PAPERLESS.md) — Paperless-ngx v3 on K3s, the mandatory
