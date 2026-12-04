@@ -14,8 +14,12 @@ COPY backend/skills /app/backend/skills
 # The Python scraper (scrape.py) runs from here with the base image's /opt/zoer-scraper venv.
 COPY backend/scripts /app/backend/scripts
 RUN /opt/zoer-scraper/bin/python -c 'import ast,sys; ast.parse(open("/app/backend/scripts/scrape.py").read())'
-COPY sdk/packages/api-types/src /app/sdk/packages/api-types/src
-COPY sdk/packages/plugin-contracts/src /app/sdk/packages/plugin-contracts/src
+# Every SDK workspace package (sources, package.json and export maps); dependencies come from the base image.
+COPY sdk/packages /app/sdk/packages
+# Bundled plugins and utilities are replaced as a whole, so a plugin moved out of Zoer is no longer bundled.
+RUN rm -rf /app/plugins /app/utilities
+COPY plugins /app/plugins
+COPY utilities /app/utilities
 COPY browser-runtime /app/browser-runtime
 ARG ZOER_BROWSER_RUNTIME_IMAGE
 ENV BROWSER_RUNTIME_IMAGE=${ZOER_BROWSER_RUNTIME_IMAGE}

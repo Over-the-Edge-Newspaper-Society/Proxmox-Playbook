@@ -125,9 +125,13 @@ if [[ -n "$source_base" ]]; then
   # Source, built-in skills and reviewed runtime metadata are replaced. Fail closed if dependency/config inputs differ;
   # package changes still require a full build. Paths are relative to the workspace root, which is /app in the image.
   ensure_in_docker "$source_base"
-  source_inputs="package.json bun.lock bunfig.toml backend/package.json backend/tsconfig.json backend/scripts/fix-agentos-codex-package.mjs sdk/packages/api-types/package.json sdk/packages/plugin-contracts/package.json"
-  host_inputs="$(remote "cd '$server_root/source' && sha256sum $source_inputs")" || { echo "Source-only inputs are missing from this checkout; update this list or use a full build." >&2; exit 1; }
-  base_inputs="$(remote "sudo -n docker run --rm --network none --read-only --workdir /app --entrypoint sha256sum '$source_base' $source_inputs")" || { echo "Source-only inputs are missing from $source_base; use a full build." >&2; exit 1; }
+  source_inputs="package.json bun.lock bunfig.toml backend/package.json backend/tsconfig.json backend/scripts/fix-agentos-codex-package.mjs $(cd "$repo_root" && ls sdk/packages/*/package.json | tr '\n' ' ')"
+  # SDK workspace versions and export maps are normalized away (scripts/zoer-source-inputs.ts):
+  # the source-only image copies all of sdk/packages, so only real dependency changes differ.
+  rsync -a -e "$ssh_transport" "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/zoer-source-inputs.ts" "$server_host:$server_root/.zoer-source-inputs.ts"
+  inputs_cmd="sudo -n docker run --rm --network none --read-only --memory=256m -v '$server_root/source:/source:ro' -v '$server_root/.zoer-source-inputs.ts:/inputs.ts:ro' --entrypoint bun '$source_base' /inputs.ts"
+  host_inputs="$(remote "$inputs_cmd /source $source_inputs")" || { echo "Source-only inputs are missing from this checkout; update this list or use a full build." >&2; exit 1; }
+  base_inputs="$(remote "$inputs_cmd /app $source_inputs")" || { echo "Source-only inputs are missing from $source_base; use a full build." >&2; exit 1; }
   [[ "$host_inputs" == "$base_inputs" ]] || { echo "Source-only backend dependency/config inputs differ; use a full build." >&2; exit 1; }
   if [[ -n "$prechecked" ]]; then
     actual="$(remote "sudo -n docker run --rm --network none --read-only --memory=128m --cpus=0.5 -v '$server_root/source:/source:ro' --entrypoint bun '$source_base' /source/scripts/backend-source-digest.ts")"
