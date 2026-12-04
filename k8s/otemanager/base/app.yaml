@@ -45,6 +45,9 @@ spec:
             # bridge; the secret never reaches the browser.
             - name: CONVEX_URL
               value: http://otemanager-convex:3210
+            # The standard app image includes the DesignCraft WebAssembly engine.
+            - name: DESIGNCRAFT_ENGINE
+              value: wasm
             - name: MAX_FILE_SIZE
               value: "52428800"      # 50 MiB
             - name: MAX_BACKUP_SIZE
