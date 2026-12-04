@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: dashboard
-          image: ghcr.io/get-convex/convex-dashboard:latest
+          image: ghcr.io/convex/convex-dashboard:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 6791

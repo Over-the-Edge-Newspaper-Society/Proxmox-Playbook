@@ -9,10 +9,10 @@ Last verified: 2026-09-15.
 
 | Deployment | Image | Exposed |
 |---|---|---|
-| `eventscrape-convex` | `ghcr.io/get-convex/convex-backend` | `convex-events.k8s.overtheedgepaper.ca` |
+| `eventscrape-convex` | `ghcr.io/convex/convex-backend` | `convex-events.k8s.overtheedgepaper.ca` |
 | `eventscrape-admin` | built on the node | `events.k8s.ote`, `events.k8s.overtheedgepaper.ca` |
 | `eventscrape-worker` | built on the node | not exposed |
-| `eventscrape-convex-dashboard` | `ghcr.io/get-convex/convex-dashboard` | **no Ingress** — port-forward only |
+| `eventscrape-convex-dashboard` | `ghcr.io/convex/convex-dashboard` | **no Ingress** — port-forward only |
 
 ```bash
 kubectl -n eventscrape port-forward svc/eventscrape-convex-dashboard 6791:6791

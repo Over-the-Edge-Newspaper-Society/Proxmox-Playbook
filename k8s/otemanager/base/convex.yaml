@@ -36,7 +36,7 @@ spec:
     spec:
       containers:
         - name: convex
-          image: ghcr.io/get-convex/convex-backend:latest
+          image: ghcr.io/convex/convex-backend@sha256:d715e9ec088784407ca4ba2d3db592702cd328d02c76cdca3852c0018f2a76b4
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3210
