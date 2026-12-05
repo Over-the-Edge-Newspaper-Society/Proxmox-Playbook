@@ -1,0 +1,111 @@
+# LibreOffice document converter (Gotenberg) for Zoer's PDF view of Word-family files
+# (Zoer backend/src/plugins/plugin-document-renditions.ts). The backend posts a stored
+# DOC/DOCX/RTF/ODT/PPT(X)/ODP file to /forms/libreoffice/convert and caches the PDF.
+#
+# Cluster-internal only: Gotenberg has no authentication here, so there is no Ingress, a
+# NetworkPolicy admits only the Zoer backend, and a second one denies all egress (documents
+# can reference remote images or links; LibreOffice must not fetch them).
+#
+# The `-libreoffice` variant is built without Gotenberg's Chromium modules, so the HTML/URL
+# routes and the Chromium browser do not exist in this image.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zoer-office
+  namespace: zoer
+  labels: { app: zoer-office }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: zoer-office }
+  template:
+    metadata:
+      labels: { app: zoer-office }
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # The image's own user (gotenberg, uid/gid 1001).
+      securityContext: { runAsNonRoot: true, runAsUser: 1001, runAsGroup: 1001, fsGroup: 1001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: gotenberg
+          # 8.40.0, LibreOffice-only variant; multi-arch index digest checked on Docker Hub 2026-12-05.
+          image: gotenberg/gotenberg:8.40.0-libreoffice@sha256:ce2fc1d0a43de0ecc6bbaa2d1ec7b3df06384408dd74f5826c33eedfa4dec7ab
+          imagePullPolicy: IfNotPresent
+          args:
+            - gotenberg
+            - --api-port=3000
+            # Zoer waits 120 s (ZOER_OFFICE_CONVERTER_TIMEOUT_MS); answer before it gives up.
+            - --api-timeout=110s
+            # Zoer sends at most 30 MiB (ZOER_OFFICE_CONVERTER_MAX_BYTES) plus multipart overhead.
+            - --api-body-limit=40MB
+            # No `downloadFrom` URLs, webhooks or metrics scraping: Zoer only posts files.
+            - --api-disable-download-from=true
+            - --webhook-disable=true
+            - --prometheus-disable-collect=true
+            - --libreoffice-auto-start=true
+            - --libreoffice-start-timeout=60s
+            # Restart soffice after N conversions to bound memory growth.
+            - --libreoffice-restart-after=10
+            # Zoer converts at most two at a time; refuse a pile-up with 503 (Zoer reports "busy").
+            - --libreoffice-max-queue-size=4
+          ports: [{ name: http, containerPort: 3000 }]
+          # One LibreOffice process; large Word files with images can briefly use ~1 GiB.
+          resources:
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { cpu: "2", memory: 2Gi }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+          startupProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 4
+      volumes:
+        # Uploaded files, LibreOffice profiles and output PDFs live here only while a request runs.
+        - name: tmp
+          emptyDir: { sizeLimit: 2Gi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: zoer-office
+  namespace: zoer
+spec:
+  type: ClusterIP
+  selector: { app: zoer-office }
+  ports: [{ name: http, port: 3000, targetPort: http }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: zoer-office-backend-only
+  namespace: zoer
+spec:
+  podSelector:
+    matchLabels: { app: zoer-office }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app: zoer-backend }
+      ports: [{ port: 3000, protocol: TCP }]
+---
+# No egress at all, not even DNS: conversion needs nothing outside the pod.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: zoer-office-no-egress
+  namespace: zoer
+spec:
+  podSelector:
+    matchLabels: { app: zoer-office }
+  policyTypes: [Egress]

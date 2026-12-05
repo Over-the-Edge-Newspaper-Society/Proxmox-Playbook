@@ -1,0 +1,26 @@
+# Strategic-merge patch for the zoer-backend Deployment that turns on Office PDF previews.
+# Add it to k8s/zoer-local/overlay/kustomization.yaml `patches:` (or merge the env entries into the
+# existing zoer-backend patch there) only after k8s/zoer-office is applied and ready.
+# Removing ZOER_OFFICE_CONVERTER_URL switches the feature off; PDFs already converted stay cached
+# in DATA_DIR/document-renditions/pdf/ and are still served.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zoer-backend
+spec:
+  template:
+    spec:
+      containers:
+        - name: backend
+          env:
+            - name: ZOER_OFFICE_CONVERTER_URL
+              value: http://zoer-office.zoer.svc.cluster.local:3000
+            # Optional; these are the defaults.
+            # - name: ZOER_OFFICE_CONVERTER_MAX_BYTES          # largest source file converted (30 MiB)
+            #   value: "31457280"
+            # - name: ZOER_OFFICE_CONVERTER_TIMEOUT_MS         # per conversion (120 s)
+            #   value: "120000"
+            # - name: ZOER_OFFICE_CONVERTER_CONCURRENCY        # 1 or 2 conversions at once
+            #   value: "2"
+            # - name: ZOER_OFFICE_RENDITION_CACHE_MAX_BYTES    # cached PDFs before LRU eviction (2 GiB)
+            #   value: "2147483648"
