@@ -4,7 +4,7 @@ set -Eeuo pipefail
 #
 #   ./scripts/otemanager-deploy.sh                 # convex functions + image + rollout
 #   ./scripts/otemanager-deploy.sh --skip-convex   # image only (faster)
-#   ./scripts/otemanager-deploy.sh --keep 5        # keep N old dev images (default 3)
+#   ./scripts/otemanager-deploy.sh --keep 5        # keep at least the N newest dev tags (default 3)
 #   ./scripts/otemanager-deploy.sh --local-build # build amd64 locally, import on node
 #   ./scripts/otemanager-deploy.sh --rollback      # back to the previous image
 #
@@ -132,15 +132,11 @@ if ! kubectl -n "$NS" rollout status deploy/otemanager --timeout=300s; then
 fi
 
 # ------------------------------------------------------------------ prune ---
-# Each build leaves a tagged image in Docker and a copy in containerd. Without
-# pruning the node fills up; image GC then evicts images and deployments break.
-echo "==> pruning old dev images (keeping $KEEP)"
-remote "sudo -n docker images --format '{{.Repository}}:{{.Tag}}' \
-  | grep '^otemanager-local/app:dev-' | sort -r | tail -n +\$(( $KEEP + 1 )) \
-  | xargs -r -n1 sudo -n docker rmi -f >/dev/null 2>&1 || true"
-remote "sudo -n k3s ctr -n k8s.io images list -q \
-  | grep '^docker.io/otemanager-local/app:dev-' | sort -r | tail -n +\$(( $KEEP + 1 )) \
-  | grep -v ':$TAG\$' | xargs -r -n1 sudo -n k3s ctr -n k8s.io images rm >/dev/null 2>&1 || true"
+echo "==> pruning old dev images (keeping current, rollback, and at least the $KEEP newest)"
+printf -v cleanup_command 'sudo -n python3 - --apply --images-only --namespace %q --keep %q' "$NS" "$KEEP"
+if ! remote "$cleanup_command" < "$HERE/k3s-node-cleanup.py"; then
+  echo "OTEManager rolled out, but image cleanup failed. See the output above." >&2
+fi
 
 echo
 echo "Deployed: $(current_image)"

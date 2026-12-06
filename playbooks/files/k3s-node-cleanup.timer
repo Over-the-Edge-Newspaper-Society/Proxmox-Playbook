@@ -1,0 +1,10 @@
+[Unit]
+Description=Run K3s disk cleanup hourly
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

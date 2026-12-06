@@ -92,7 +92,7 @@ has local modifications, which makes it obvious what is running.
 | *(none)* | Convex functions → build → apply → wait → prune |
 | `--skip-convex` | Skip the Convex function deploy (faster when only app code changed) |
 | `--local-build` | Build an amd64 image with local Docker and stream it into the cluster; use when the node cannot spare build memory |
-| `--keep N` | Keep N old dev images on the node (default 3) |
+| `--keep N` | Keep at least the N newest dev tags in this cleanup run (default 3). Active and rollback images are always retained. |
 | `--rollback` | Return to the previously deployed image |
 
 The app has one replica and uses `maxSurge: 0`, `maxUnavailable: 1` so a deployment can replace it when the node's memory reservations are full. Expect a brief interruption while the replacement starts. `--local-build` keeps Vite/Nitro build memory off the cluster and requires a running local Docker engine with amd64 support.

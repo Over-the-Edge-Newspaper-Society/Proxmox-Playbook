@@ -94,6 +94,25 @@ Protect locally built images that no pod currently references:
 sudo k3s ctr -n k8s.io images label <image> io.cri-containerd.pinned=pinned
 ```
 
+### Hourly disk cleanup
+
+Install the cleanup timer with `ansible-playbook playbooks/86-k3s-node-cleanup.yml`.
+It reads OTEManager's deployment and its `ote.previous-image` annotation, pins
+both images in containerd, and retains any image referenced by a workload.
+It keeps at least the three newest OTEManager dev tags and prunes eligible
+older tags from Docker and containerd after 24 hours.
+
+The timer also prunes unused build cache on the default and `zoer-capped-6g`
+builders after 72 hours, or 24 hours if root filesystem usage reaches 75%.
+The service reports a failure in the journal if usage remains at 80% or higher.
+Application data, backups, and other applications' images are outside its scope.
+
+```sh
+sudo /usr/local/sbin/k3s-node-cleanup.py
+sudo systemctl list-timers k3s-node-cleanup.timer
+sudo journalctl -u k3s-node-cleanup.service
+```
+
 ## Storage
 
 `nfs-nas` is the default StorageClass, `reclaimPolicy: Retain`. It points at
