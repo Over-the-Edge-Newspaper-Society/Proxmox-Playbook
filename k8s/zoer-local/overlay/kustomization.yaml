@@ -24,10 +24,10 @@ resources:
 images:
   - name: ghcr.io/ahzs645/zoer/backend
     newName: docker.io/zoer-local/backend
-    newTag: dev-1796522278-5f35c4e
+    newTag: dev-1796524417-e332d95
   - name: ghcr.io/ahzs645/zoer/frontend
     newName: docker.io/zoer-local/frontend
-    newTag: dev-1796522278-5f35c4e
+    newTag: dev-1796524417-e332d95
 
 # Protected browser images qualified with this release.
 patches:
